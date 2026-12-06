@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `PRD.md`가 제품 명세다. 지금은 Next.js 스캐폴드와 의존성 설치만 끝났고 앱 코드는 아직 없다. 구현은 PRD 9장의 Phase 1~7 순서로 진행한다. 새 기능을 만들기 전에 `PRD.md`의 해당 절(API 설계, 데이터 모델, 디렉토리 구조)을 먼저 확인한다.
 
+UI를 만들거나 수정할 때는 `ui.md`(UI 가이드)를 먼저 확인한다. 디자인 토큰, 대시보드 레이아웃, 카테고리 바, 뉴스 카드 스타일이 정리되어 있다.
+
 ## 명령어
 
 ```bash
