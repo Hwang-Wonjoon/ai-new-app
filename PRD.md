@@ -34,7 +34,7 @@
 - 헤더에 로그인한 사용자 정보 및 로그아웃 버튼 표시
 
 ### 3.2 뉴스 수집
-- '뉴스 가져오기' 버튼 클릭 시 3개 RSS 피드 병렬 수집
+- '뉴스 가져오기' 버튼 클릭 시 2개 RSS 피드 병렬 수집 (최근 24시간 기사만)
 - 이미 수집된 뉴스는 중복 저장하지 않음 (guid 기준)
 - 수집 중 로딩 상태 표시, 완료 후 결과 건수 알림
 
@@ -42,7 +42,7 @@
 | 사이트 | RSS URL |
 |--------|---------|
 | TechCrunch AI | `https://techcrunch.com/category/artificial-intelligence/feed/` |
-| The Verge Tech | `https://www.theverge.com/rss/tech/index.xml` |
+| The Verge AI | `https://www.theverge.com/rss/ai-artificial-intelligence/index.xml` |
 
 ### 3.3 Claude AI 처리
 - 수집된 각 기사를 Claude API로 처리
