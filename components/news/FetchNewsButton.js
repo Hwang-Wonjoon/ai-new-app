@@ -21,10 +21,14 @@ export default function FetchNewsButton() {
         return;
       }
       let text = `${data.inserted}건 새로 저장 (${data.skipped}건 중복)`;
+      if (data.failed > 0) {
+        text += ` · AI 처리 실패 ${data.failed}건 (다음에 재시도)`;
+      }
       if (data.failedFeeds.length > 0) {
         text += ` · 일부 피드 실패: ${data.failedFeeds.join(", ")}`;
       }
-      setMessage({ type: data.failedFeeds.length > 0 ? "error" : "success", text });
+      const hasError = data.failed > 0 || data.failedFeeds.length > 0;
+      setMessage({ type: hasError ? "error" : "success", text });
       // 서버 컴포넌트의 카드 목록을 다시 읽는다
       router.refresh();
     } catch {
