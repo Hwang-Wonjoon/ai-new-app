@@ -1,3 +1,5 @@
+import SaveNewsButton from "./SaveNewsButton";
+
 // 날짜를 'YYYY.MM.DD' 형식(한국 시간)으로 바꾼다
 function formatDate(date) {
   if (!date) return "";
@@ -17,7 +19,6 @@ export default function NewsCard({ article }) {
   const title = article.translatedTitle || article.originalTitle;
   const summary = article.translatedSummary || article.originalSummary;
   const date = formatDate(article.publishedAt ?? article.fetchedAt);
-  const saved = Boolean(article.notionPageId);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
@@ -66,20 +67,10 @@ export default function NewsCard({ article }) {
           >
             원문 보기 ↗
           </a>
-          {saved ? (
-            <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-600">
-              ✓ 저장됨
-            </span>
-          ) : (
-            // Notion 저장 기능은 Phase 6에서 연결한다
-            <button
-              type="button"
-              disabled
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-60"
-            >
-              Notion 저장
-            </button>
-          )}
+          <SaveNewsButton
+            articleId={article.id}
+            initialSaved={Boolean(article.notionPageId)}
+          />
         </div>
       </div>
     </article>
