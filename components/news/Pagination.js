@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dashboardHref } from "@/lib/dashboardUrl";
 
 const itemBase =
   "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2";
@@ -39,17 +40,12 @@ function NavButton({ href, children }) {
   );
 }
 
-// 페이지 번호 내비게이션. 카테고리 필터(?category=)는 유지한다
-export default function Pagination({ page, totalPages, categorySlug }) {
+// 페이지 번호 내비게이션. 카테고리 필터(?category=)와 검색어(?q=)는 유지한다
+export default function Pagination({ page, totalPages, categorySlug, keyword }) {
   if (totalPages <= 1) return null;
 
-  // 1페이지는 page 파라미터를 생략한다
   function hrefFor(p) {
-    const params = new URLSearchParams();
-    if (categorySlug) params.set("category", categorySlug);
-    if (p > 1) params.set("page", String(p));
-    const query = params.toString();
-    return query ? `/dashboard?${query}` : "/dashboard";
+    return dashboardHref({ category: categorySlug, q: keyword, page: p });
   }
 
   return (
