@@ -1,21 +1,31 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { articles, categories } from "@/lib/db/schema";
 import CategoryFilter from "@/components/category/CategoryFilter";
 import NewsGrid from "@/components/news/NewsGrid";
 import Pagination from "@/components/news/Pagination";
 import FetchNewsButton from "@/components/news/FetchNewsButton";
+import SearchBar from "@/components/news/SearchBar";
 
 // 요청마다 최신 데이터를 읽는다
 export const dynamic = "force-dynamic";
 
 // 한 페이지에 보여줄 기사 수
 const PAGE_SIZE = 9;
+// 검색어 최대 길이
+const MAX_KEYWORD_LENGTH = 100;
+
+// 검색어를 LIKE 패턴으로 바꾼다. %, _, \ 는 문자 그대로 찾도록 이스케이프한다
+function toLikePattern(keyword) {
+  return `%${keyword.replace(/[\\%_]/g, "\\$&")}%`;
+}
 
 export default async function DashboardPage({ searchParams }) {
   // 선택한 카테고리는 URL 쿼리(?category=slug)로 전달된다
-  // 페이지 번호는 ?page=N 으로 전달된다
-  const { category: selectedSlug, page: pageParam } = await searchParams;
+  // 페이지 번호는 ?page=N, 검색어는 ?q=키워드 로 전달된다
+  const { category: selectedSlug, page: pageParam, q } = await searchParams;
+  const keyword =
+    typeof q === "string" ? q.trim().slice(0, MAX_KEYWORD_LENGTH) : "";
 
   const categoryList = await db
     .select()
@@ -24,7 +34,19 @@ export default async function DashboardPage({ searchParams }) {
   // 존재하지 않는 slug는 '전체'로 취급한다
   const selected = categoryList.find((c) => c.slug === selectedSlug) ?? null;
 
-  const where = selected ? eq(articles.categoryId, selected.id) : undefined;
+  // 카테고리와 검색어는 함께 적용한다. 검색은 번역/원문의 제목과 요약에서 찾는다
+  const pattern = keyword ? toLikePattern(keyword) : null;
+  const where = and(
+    selected ? eq(articles.categoryId, selected.id) : undefined,
+    pattern
+      ? or(
+          ilike(articles.translatedTitle, pattern),
+          ilike(articles.translatedSummary, pattern),
+          ilike(articles.originalTitle, pattern),
+          ilike(articles.originalSummary, pattern),
+        )
+      : undefined,
+  );
 
   // 전체 건수로 총 페이지 수를 구하고, 범위를 벗어난 페이지는 보정한다
   const [{ total }] = await db
@@ -67,20 +89,29 @@ export default async function DashboardPage({ searchParams }) {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">오늘의 AI 뉴스</h1>
-          <p className="mt-1 text-sm text-slate-500">총 {total}건</p>
+          <p className="mt-1 text-sm text-slate-500">
+            {keyword ? `'${keyword}' 검색 결과 ${total}건` : `총 ${total}건`}
+          </p>
         </div>
         <FetchNewsButton />
       </div>
 
+      <SearchBar keyword={keyword} categorySlug={selected?.slug ?? null} />
       <CategoryFilter
         categories={categoryList}
         selectedId={selected?.id ?? null}
+        keyword={keyword}
       />
-      <NewsGrid articles={articleList} filtered={Boolean(selected)} />
+      <NewsGrid
+        articles={articleList}
+        filtered={Boolean(selected)}
+        keyword={keyword}
+      />
       <Pagination
         page={page}
         totalPages={totalPages}
         categorySlug={selected?.slug ?? null}
+        keyword={keyword}
       />
     </main>
   );
