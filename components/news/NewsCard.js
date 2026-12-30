@@ -1,3 +1,4 @@
+import DeleteNewsButton from "./DeleteNewsButton";
 import SaveNewsButton from "./SaveNewsButton";
 
 // 날짜를 'YYYY.MM.DD' 형식(한국 시간)으로 바꾼다
@@ -21,9 +22,10 @@ export default function NewsCard({ article }) {
   const date = formatDate(article.publishedAt ?? article.fetchedAt);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+    <article className="relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+      <DeleteNewsButton articleId={article.id} />
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-8">
           {article.categoryName ? (
             <span
               className="rounded-full px-2.5 py-0.5 text-xs font-medium"
